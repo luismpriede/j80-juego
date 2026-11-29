@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const VERSION = 'j80-73b695ffc965';
+const VERSION = 'j80-c56e59d20444';
 const PRECACHE = [
   './index.html',
   './styles.css',

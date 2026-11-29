@@ -2041,6 +2041,160 @@ button, select, input { font: inherit; }
   .footer { display: none; }
 }
 
+/* ------------------- diálogos en móvil horizontal ------------------- */
+
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .modal {
+    width: calc(100vw - 10px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-width: none;
+    max-height: calc(100dvh - 6px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: auto;
+    border-radius: 12px;
+  }
+  .modal-head { padding: 5px 10px; align-items: center; gap: 8px; }
+  .modal-head .eyebrow { font-size: 6.5px; margin-bottom: 1px; letter-spacing: 0.1em; }
+  .modal-head h2 { font-size: 15px; line-height: 1.1; }
+  .modal-head .icon-btn { width: 28px; height: 28px; font-size: 15px; }
+  .modal-body {
+    max-height: calc(100dvh - 46px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 7px 11px 9px;
+    font-size: 10px;
+    line-height: 1.38;
+  }
+
+  /* Mapa de niveles */
+  .map-toolbar { margin-bottom: 5px; gap: 5px; }
+  .check { font-size: 9px; }
+  .map-toolbar .btn { padding: 4px 8px; font-size: 9px; }
+  .map-tier { margin-bottom: 8px; }
+  .map-tier h3 { font-size: 13px; margin-bottom: 3px; gap: 6px; }
+  .map-tier h3 span { font-size: 7.5px; }
+  .map-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
+  .level-btn { min-height: 44px; padding: 4px 6px 3px; border-radius: 7px; gap: 0; }
+  .level-btn .num { font-size: 6px; padding-right: 16px; }
+  .level-btn .name { font-size: 7.5px; line-height: 1.2; }
+  .level-btn .stars { font-size: 8px; }
+  .race-tag, .mob-tag { top: auto; bottom: 3px; right: 4px; padding: 1px 3px; font-size: 6px; }
+
+  /* Escuela de vela */
+  .school-intro { font-size: 9px; margin-bottom: 6px; line-height: 1.35; }
+  .school-grid { gap: 6px; }
+  .school-card { min-height: 0; padding: 8px; gap: 2px; border-radius: 10px; }
+  .school-icon { width: 24px; height: 24px; font-size: 13px; }
+  .school-card strong { font-size: 15px; }
+  .school-card small { font-size: 8px; }
+  .school-source { font-size: 7.5px; margin-top: 6px; }
+
+  /* Teoría */
+  .theory-modal h3 { font-size: 15px; margin: 4px 0 6px; line-height: 1.15; }
+  .theory-top { font-size: 8px; }
+  .theory-options { gap: 3px; }
+  .theory-options button { padding: 5px 8px; font-size: 9.5px; border-radius: 7px; }
+  .theory-feedback { min-height: 12px; margin-top: 5px; font-size: 8.5px; }
+  .theory-actions { margin-top: 6px; gap: 5px; }
+  .theory-actions .btn { padding: 5px 10px; font-size: 9.5px; }
+
+  /* El barco */
+  .j80-modal .modal-body { padding-top: 4px; }
+  .j80-intro { font-size: 8.5px; line-height: 1.35; margin-bottom: 5px; }
+  .j80-layout { grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 10px; }
+  .j80-figure { padding: 3px; border-radius: 9px; }
+  #j80-svg { height: 188px; width: 100%; }
+  .j80-caption { display: none; }
+  .j80-panel h3 { font-size: 14px; margin: 0 0 3px; }
+  .j80-panel p { font-size: 8.5px; line-height: 1.3; }
+  .j80-chips { gap: 3px; margin-top: 4px; max-height: 48px; overflow-y: auto; }
+  .j80-chip { padding: 1px 4px; font-size: 7px; border-radius: 9px; }
+  .j80-specs { grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 4px; }
+  .j80-specs div { padding: 2px 4px; }
+  .j80-specs span { font-size: 6px; }
+  .j80-specs strong { font-size: 8.5px; }
+  .j80-note { font-size: 7.5px !important; margin-top: 3px !important; line-height: 1.3 !important; }
+
+  /* Escuela de nudos */
+  .knots-layout { grid-template-columns: 140px minmax(0, 1fr); gap: 9px; }
+  .knots-side { padding-right: 8px; }
+  .knots-side-title { font-size: 7px; margin-bottom: 4px; }
+  #knot-missions { gap: 2px; }
+  .knot-mission-btn { padding: 3px 5px; gap: 5px; font-size: 8.5px; border-radius: 6px; }
+  .knot-mission-btn .knot-dot { width: 12px; height: 12px; font-size: 7px; }
+  .knots-source { font-size: 6.5px; margin-top: 5px; }
+  .knots-top { font-size: 7.5px; }
+  .knots-main h3 { font-size: 15px; margin: 3px 0 5px; }
+  .knots-body { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 8px; }
+  .knot-scene { height: 100%; min-height: 120px; max-height: 170px; border-radius: 9px; }
+  .knot-photo { padding: 3px; }
+  .knot-photo img, .knot-photo-strip img { max-height: 140px; }
+  .knot-photo-strip { height: 140px; }
+  .knot-photo figcaption { font-size: 7px; }
+  #knot-scenario { font-size: 8.5px; line-height: 1.3; margin-bottom: 5px; }
+  .knot-choice { gap: 3px; }
+  .knot-choice button { padding: 4px 6px; font-size: 8.5px; border-radius: 6px; }
+  .knot-order { gap: 3px; }
+  .knot-order-title { font-size: 7px; }
+  .knot-step-btn { padding: 3px 6px; font-size: 8px; border-radius: 6px; gap: 5px; }
+  .knot-step-btn .step-num { width: 14px; height: 14px; font-size: 7px; }
+  .knot-feedback { min-height: 12px; margin-top: 4px; font-size: 8px; }
+  #knot-next { margin-top: 4px; padding: 4px 8px; font-size: 9px; }
+
+  /* Escuela de timón */
+  .tiller-intro { font-size: 8.5px; line-height: 1.3; margin-bottom: 5px; }
+  .tiller-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .tiller-figure { padding: 3px; border-radius: 9px; }
+  #tiller-svg { max-height: 150px; }
+  .tiller-panel h3 { font-size: 14px; margin: 0 0 5px; line-height: 1.15; }
+  .tiller-panel .eyebrow { font-size: 7px; }
+  .tiller-actions { gap: 4px; }
+  .tiller-actions .btn.secondary { padding: 5px 8px; font-size: 9px; }
+  .tiller-feedback { min-height: 14px; margin-top: 5px; padding: 3px 6px; font-size: 8.5px; }
+  #tiller-next, #tiller-skip { margin-top: 5px; padding: 4px 8px; font-size: 9px; }
+
+  /* Resultado y pregunta de teoría */
+  .result-modal { width: calc(100vw - 10px); max-width: none; }
+  #result-body { max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; padding: 7px 12px; }
+  #result-body:has(.result-theory) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-areas:
+      "kicker theory"
+      "stars theory"
+      "title theory"
+      "text theory"
+      "mob theory"
+      "actions theory";
+    gap: 2px 14px;
+    align-items: start;
+    text-align: left;
+    overflow: hidden;
+  }
+  #result-body:has(.result-theory) .result-kicker { grid-area: kicker; }
+  #result-body:has(.result-theory) .result-stars { grid-area: stars; font-size: 22px; margin: 0; letter-spacing: 3px; }
+  #result-body:has(.result-theory) .result-title { grid-area: title; font-size: 19px; margin: 0; }
+  #result-body:has(.result-theory) .result-text { grid-area: text; font-size: 9px; line-height: 1.35; margin: 2px 0 0; max-width: none; }
+  #result-body:has(.result-theory) .result-mob { grid-area: mob; font-size: 8.5px; padding: 4px 6px; margin-top: 4px; }
+  #result-body:has(.result-theory) .result-actions { grid-area: actions; justify-content: flex-start; margin-top: 6px; }
+  #result-body:has(.result-theory) .result-theory {
+    grid-area: theory;
+    margin-top: 0;
+    padding: 6px 8px;
+    max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .result-theory-kicker { font-size: 7px; }
+  .result-theory-q { font-size: 10px; margin-bottom: 4px; }
+  .result-theory-options { gap: 3px; }
+  .result-theory-option { padding: 4px 6px; font-size: 9px; border-radius: 6px; }
+  .result-theory-feedback { font-size: 8.5px; margin-top: 4px; }
+  .result-actions { gap: 5px; }
+  .result-actions .btn { padding: 6px 10px; font-size: 9.5px; }
+
+  /* Práctica: encajar el marco sin tocar el tamaño del mapa */
+  .practice-modal { max-height: calc(100dvh - 6px); }
+  .practice-modal .modal-head { padding: 4px 10px; }
+  .practice-body { max-height: calc(100dvh - 50px); overflow: auto; }
+  .practice-lead { font-size: 9px; margin-bottom: 6px; }
+}
+
 /* Aviso para girar el teléfono cuando está en vertical. */
 .rotate-hint {
   position: fixed;
