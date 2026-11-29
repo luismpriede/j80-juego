@@ -288,6 +288,15 @@
     </footer>
   </div>
 
+  <div class="rotate-hint" id="rotate-hint" hidden>
+    <div class="rotate-card">
+      <span class="rotate-phone" aria-hidden="true"></span>
+      <strong>Gira el móvil</strong>
+      <p>El juego se juega en horizontal: así el tablero y las órdenes caben juntos en la pantalla.</p>
+      <button class="btn ghost" id="rotate-continue" type="button">Jugar en vertical</button>
+    </div>
+  </div>
+
   <dialog id="modal-help" class="modal">
     <div class="modal-head">
       <div>
@@ -798,6 +807,40 @@
           });
         });
       }
+    })();
+
+    /* En el móvil vertical se recomienda girar: en horizontal cabe todo. */
+    (() => {
+      const aviso = document.getElementById('rotate-hint');
+      const seguir = document.getElementById('rotate-continue');
+      if (!aviso) return;
+      const CLAVE = 'j80.jugarEnVertical';
+      const vertical = window.matchMedia('(orientation: portrait)');
+      const telefono = window.matchMedia('(max-width: 620px)');
+      const tactil = window.matchMedia('(pointer: coarse)');
+      let permitido = false;
+      try {
+        permitido = window.localStorage.getItem(CLAVE) === '1';
+      } catch {
+        /* sin almacenamiento: se muestra siempre */
+      }
+      const actualizar = () => {
+        aviso.hidden = !(vertical.matches && telefono.matches && tactil.matches && !permitido);
+      };
+      if (seguir) {
+        seguir.addEventListener('click', () => {
+          permitido = true;
+          try {
+            window.localStorage.setItem(CLAVE, '1');
+          } catch {
+            /* nada que guardar */
+          }
+          actualizar();
+        });
+      }
+      window.addEventListener('resize', actualizar);
+      window.addEventListener('orientationchange', () => window.setTimeout(actualizar, 200));
+      actualizar();
     })();
   </script>
 </body>

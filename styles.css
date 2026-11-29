@@ -1898,19 +1898,184 @@ button, select, input { font: inherit; }
   .board-legend { font-size: 8px; gap: 6px; }
 }
 
-/* Móvil en horizontal: cabecera compacta para que el tablero quepa arriba. */
-@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
-  .app { padding: 6px 10px 10px; }
-  .topbar { padding: 0 0 6px; align-items: center; }
-  .brand-mark { width: 30px; height: 30px; font-size: 15px; }
-  .brand h1 { font-size: 17px; }
+/* ------------- móvil en horizontal: tablero y órdenes en línea ------------- */
+
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  html, body { height: 100%; }
+  body { overflow: hidden; padding: 0; }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    padding: calc(4px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right))
+      calc(4px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Menú arriba, en una sola línea y muy compacto. */
+  .topbar { flex: 0 0 auto; padding: 0; gap: 8px; }
+  .brand { gap: 6px; }
+  .brand-mark { width: 26px; height: 26px; font-size: 13px; }
+  .brand h1 { font-size: 15px; }
   .brand p { display: none; }
-  .top-actions .btn { padding: 5px 9px; font-size: 10px; }
-  .chart-card { padding: 9px 11px; border-radius: 15px; }
-  .chart-head { gap: 8px; }
-  .wind-dial { width: 64px; height: 64px; }
-  .board-wrap { height: 58vh; min-height: 210px; margin: 7px 0 6px; }
-  .readout { grid-template-columns: repeat(6, 1fr); }
+  .top-actions { flex-wrap: nowrap; gap: 4px; }
+  .top-actions .btn { padding: 5px 9px; font-size: 9.5px; }
+
+  /* Tablero a la izquierda, órdenes a la derecha. */
+  .layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 33%);
+    gap: 6px;
+  }
+
+  .chart-card, .console-card {
+    min-height: 0;
+    padding: 6px 8px;
+    border-radius: 12px;
+  }
+  .chart-card { display: flex; flex-direction: column; }
+
+  /* Cabecera del nivel, pequeña, con la veleta al lado. */
+  .chart-head { gap: 6px; align-items: center; }
+  .chart-title { min-width: 0; }
+  .chart-title .eyebrow { font-size: 7px; margin-bottom: 1px; letter-spacing: 0.14em; }
+  .chart-title h2 { font-size: 14px; line-height: 1.08; margin: 0; }
+  .wind-widget { padding: 2px 5px 2px 2px; gap: 5px; }
+  .wind-dial { width: 48px; height: 48px; }
+  .wind-copy { display: flex; flex-direction: column; gap: 0; }
+  .wind-copy .mini-label, .wind-key { display: none; }
+  .wind-copy strong { font-size: 10px; line-height: 1.1; }
+  .wind-copy small { font-size: 7px; line-height: 1.2; }
+
+  /* Los paneles de viento, la persecución y el parte caben en el dial y el readout. */
+  .wind-compare, .true-wind-panel, .chase-panel, .race-panel, .mob-panel { display: none; }
+
+  .board-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    margin: 4px 0;
+  }
+  .sail-strip { display: none; }
+
+  .readout {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px 4px;
+    padding: 3px 6px;
+  }
+  .readout span { font-size: 6px; letter-spacing: 0.04em; }
+  .readout strong {
+    font-size: 9.5px;
+    line-height: 1.05;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .board-legend { display: none; }
+
+  /* Órdenes: formulario compacto; sugerencia y bitácora debajo. */
+  .console-card { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overscroll-behavior: contain; }
+  .tutorial { display: none; }
+  .mission { padding: 0 2px 1px; border: 0; }
+  .mission .mission-top, .mission .par-text, .mission .timer-row,
+  #mission-text, #mission-now { display: none; }
+  .mission h2 {
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .orders { flex: 0 0 auto; gap: 3px 6px; }
+  .rig-row { padding: 3px 5px; gap: 4px; border-radius: 8px; }
+  .rig-label, .rig-note { display: none; }
+  .rig-btn { padding: 4px 7px; font-size: 8.5px; }
+  .rig-btn strong { font-size: 8.5px; }
+  .orders .field label, .orders .field-label { font-size: 6.5px; margin-bottom: 1px; letter-spacing: 0.08em; }
+  .orders select { height: 28px; padding: 2px 4px; font-size: 10px; border-radius: 8px; }
+  .spi-field { grid-column: auto; }
+  .spi-toggle { padding: 3px 4px; }
+  .spi-text { font-size: 9.5px; }
+  .execute { grid-column: 1 / -1; padding: 7px 8px; font-size: 11px; min-height: 0; }
+  .execute kbd { display: none; }
+
+  .preview {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 3px 6px;
+    gap: 5px;
+    font-size: 7.5px;
+    line-height: 1.22;
+    max-height: 38px;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .preview-icon { width: 13px; height: 13px; font-size: 8px; }
+
+  .log-box {
+    flex: 1 1 auto;
+    min-height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .log-head { padding: 1px 0; font-size: 8px; }
+  .log-actions .btn { padding: 3px 7px; font-size: 8px; }
+  .log {
+    max-height: none;
+    overflow-y: auto;
+    font-size: 8.5px;
+    line-height: 1.25;
+    padding-right: 2px;
+    scrollbar-width: thin;
+  }
+  .log li { padding: 2px 0; }
+
+  .footer { display: none; }
+}
+
+/* Aviso para girar el teléfono cuando está en vertical. */
+.rotate-hint {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(700px 420px at 50% 20%, rgba(35, 117, 123, 0.35), transparent 65%),
+    #071f29;
+  text-align: center;
+}
+.rotate-hint[hidden] { display: none; }
+.rotate-card { max-width: 330px; display: grid; gap: 10px; justify-items: center; }
+.rotate-phone {
+  width: 58px;
+  height: 98px;
+  border: 3px solid #e2b24a;
+  border-radius: 12px;
+  margin-bottom: 4px;
+  animation: girar-telefono 2.4s ease-in-out infinite;
+}
+.rotate-card strong {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  font-size: 22px;
+  color: #f8f0dd;
+  letter-spacing: 0.02em;
+}
+.rotate-card p { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(247, 239, 220, 0.78); }
+.rotate-card .btn { margin-top: 4px; }
+@keyframes girar-telefono {
+  0%, 30% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(90deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
