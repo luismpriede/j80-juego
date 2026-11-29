@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071f29">
+  <title>J/80 · Regata del Viento</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="application-name" content="Regata J/80">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Regata J/80">
+  <meta name="apple-touch-fullscreen" content="yes">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="sea-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⚓</span>
+        <div>
+          <h1>J/80</h1>
+          <p>Regata del Viento · 45 singladuras</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btn-j80" type="button">El barco</button>
+        <button class="btn ghost" id="btn-school" type="button">Escuela</button>
+        <button class="btn ghost" id="btn-map" type="button">Niveles</button>
+        <button class="btn ghost" id="btn-practice" type="button">Práctica</button>
+        <button class="btn ghost" id="btn-help" type="button">Cómo jugar</button>
+        <button class="btn ghost install" id="btn-install" type="button" hidden>Instalar</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="chart-card" aria-label="Tablero de navegación">
+        <div class="chart-head">
+          <div class="chart-title">
+            <p class="eyebrow" id="tier-label">Principiante</p>
+            <h2 id="level-title">Nivel 1 · Primera singladura</h2>
+          </div>
+          <div class="wind-widget" aria-live="polite">
+            <div class="wind-dial" aria-hidden="true">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" class="dial-ring"></circle>
+                <circle cx="50" cy="50" r="30" class="dial-ring inner"></circle>
+                <text x="50" y="10" class="dial-n">N</text>
+                <text x="94" y="54" class="dial-side">E</text>
+                <text x="50" y="98" class="dial-side">S</text>
+                <text x="4" y="54" class="dial-side">O</text>
+                <path id="wind-sector" class="wind-sector" d=""></path>
+                <g id="heading-arrow" transform="rotate(0 50 50)">
+                  <line x1="50" y1="50" x2="50" y2="25" class="heading-line"></line>
+                  <path d="M50 23 L54 31 L50 29 L46 31 Z" class="heading-tip"></path>
+                </g>
+                <g id="true-arrow" transform="rotate(0 50 50)">
+                  <path d="M50 12 L55 31 L50 28 L45 31 Z" class="true-arrow-shape"></path>
+                  <line x1="50" y1="28" x2="50" y2="45" class="true-arrow-tail"></line>
+                </g>
+                <g id="apparent-arrow" transform="rotate(0 50 50)">
+                  <path d="M50 16 L60 47 L50 41 L40 47 Z" class="apparent-arrow-shape"></path>
+                  <line x1="50" y1="41" x2="50" y2="72" class="apparent-arrow-tail"></line>
+                </g>
+                <path id="wind-arc" class="wind-arc" d=""></path>
+                <text id="wind-arc-label" x="50" y="50" class="wind-arc-label"></text>
+                <circle cx="50" cy="50" r="5" class="dial-hub"></circle>
+              </svg>
+            </div>
+            <div class="wind-copy">
+              <span class="mini-label">Veleta · aparente</span>
+              <strong id="wind-label">del N</strong>
+              <small id="wind-forecast">12 kn · real del N</small>
+              <div class="wind-key" aria-hidden="true">
+                <span><i class="key-line key-app"></i>Aparente</span>
+                <span><i class="key-line key-real"></i>Real</span>
+                <span><i class="key-line key-bow"></i>Proa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wind-compare" aria-live="polite">
+          <span class="wc-item"><i class="wc-dot wc-dot-app"></i> Veleta <span class="wc-app-note">aparente</span> <b id="apparent-label">N · 12,0 kn</b></span>
+          <span class="wc-item wc-vane-pos">La veleta sugiere <b id="vane-pos">—</b></span>
+          <span class="wc-delta" id="vane-delta">parado: coinciden</span>
+          <span class="wc-shift" id="wind-shift" hidden></span>
+        </div>
+
+        <div class="true-wind-panel" id="true-wind-panel" aria-live="polite">
+          <i class="tw-arrow" id="true-arrow-icon" aria-hidden="true">↓</i>
+          <div class="tw-main">
+            <span>Viento real</span>
+            <strong id="true-label">N · 12 kn</strong>
+          </div>
+          <div class="tw-to">
+            <span>Sopla hacia</span>
+            <b id="true-to">el S</b>
+          </div>
+          <span class="tw-note">El rumbo se mide con este viento · la veleta marca el aparente</span>
+        </div>
+
+        <div class="chase-panel" id="chase-panel" hidden>
+          <div class="chase-head">
+            <span class="police-beacon" aria-hidden="true"></span>
+            <div class="chase-copy">
+              <strong>¡La policía te persigue!</strong>
+              <span>Llega a la boya antes de que te alcance.</span>
+            </div>
+            <div class="chase-clock"><b id="chase-seconds">35</b><small>s</small></div>
+          </div>
+          <div class="chase-bar"><span id="chase-bar-fill"></span></div>
+        </div>
+
+        <div class="race-panel" id="race-panel" hidden>
+          <div class="race-head">
+            <div class="race-copy">
+              <strong>Regata de ascenso</strong>
+              <span>¡Llega antes que el rival! Mismo destino, otra cuadrícula de salida.</span>
+            </div>
+          </div>
+          <div class="race-distances">
+            <span>Tú <b id="race-player-dist">—</b></span>
+            <span>Rival <b id="race-ai-dist">—</b></span>
+          </div>
+        </div>
+
+        <div class="mob-panel" id="mob-panel" hidden>
+          <span class="mob-beacon" aria-hidden="true">!</span>
+          <div class="mob-copy">
+            <strong>¡José Güicho al agua!</strong>
+            <span>Vuelve a <b id="mob-cell">—</b> para rescatarlo. Si no, la boya sigue contando.</span>
+          </div>
+        </div>
+
+        <div class="board-wrap" id="board-wrap">
+          <canvas id="board" aria-label="Tablero con coordenadas, islas, nadadores y boya"></canvas>
+          <div class="board-legend" aria-hidden="true">
+            <span><i class="chip chip-boat"></i>Tu barco</span>
+            <span><i class="chip chip-buoy"></i>Boya</span>
+            <span><i class="chip chip-island"></i>Isla</span>
+            <span><i class="chip chip-swimmer"></i>Nadadores</span>
+          </div>
+        </div>
+
+        <div class="sail-strip" aria-live="polite">
+          <div class="sail-chip"><span><i class="sail-dot dot-main"></i>Mayor</span><strong id="main-state">Larga</strong></div>
+          <div class="sail-chip"><span><i class="sail-dot dot-foque"></i>Foque</span><strong id="jib-state">Largado</strong></div>
+          <div class="sail-chip"><span><i class="sail-dot dot-spi"></i>Spi</span><strong id="spi-state">Arriado</strong></div>
+          <div class="sail-chip"><span>Velocidad</span><strong id="speed-state">0 kn</strong></div>
+        </div>
+
+        <div class="readout" aria-live="polite">
+          <div><span>Posición</span><strong id="coord-now">A1</strong></div>
+          <div><span>Rumbo</span><strong id="heading-now">E</strong></div>
+          <div><span>Punto de vela</span><strong id="pos-now">Través</strong></div>
+          <div><span>Órdenes</span><strong id="turn-now">0 / 9</strong></div>
+          <div><span>Boya</span><strong id="target-now" class="target-ink">E1</strong></div>
+          <div><span>Viento real</span><strong id="true-now">N · 12 kn</strong></div>
+        </div>
+      </section>
+
+      <aside class="console-card" aria-label="Órdenes y diario de a bordo">
+        <div class="mission">
+          <div class="mission-top">
+            <p class="eyebrow">Objetivo</p>
+            <span class="par-badge" id="par-badge">par 4</span>
+          </div>
+          <h2 id="mission-title">Llega a la boya E1</h2>
+          <p id="mission-text">El viento viene del norte...</p>
+          <p class="mission-now" id="mission-now">Ahora: viento real del N · 10 kn</p>
+          <p class="par-text" id="par-text">★★★ en 4 órdenes o menos</p>
+          <div class="timer-row" id="timer-row">
+            <label class="timer-switch" for="timer-toggle">
+              <input type="checkbox" id="timer-toggle">
+              <span class="timer-track" aria-hidden="true"><span></span></span>
+              <span class="timer-label">Cronómetro</span>
+            </label>
+            <span class="timer-value" id="timer-display" hidden>00:45</span>
+          </div>
+        </div>
+
+        <div class="tutorial" id="tutorial" hidden>
+          <strong>Primeros pasos</strong>
+          <ol>
+            <li>La <b>mayor</b> y el <b>foque</b> ya están izados.</li>
+            <li>En <b>Rumbo</b>, elige <b>Través</b>.</li>
+            <li>En <b>Vela mayor</b> y <b>Foque</b>, elige <b>Largar</b>.</li>
+            <li>Pulsa <b>Ejecutar orden</b>.</li>
+          </ol>
+          <p>El recuadro de abajo te dice lo que hará el barco antes de moverte.</p>
+        </div>
+
+        <form class="orders" id="orders" autocomplete="off">
+          <div class="rig-row">
+            <span class="rig-label">Aparejo</span>
+            <button type="button" class="rig-btn" id="btn-main" aria-pressed="false">
+              <span>Mayor</span><strong id="main-rig">Arriada</strong>
+            </button>
+            <button type="button" class="rig-btn" id="btn-jib" aria-pressed="false">
+              <span>Foque</span><strong id="jib-rig">Arriado</strong>
+            </button>
+            <span class="rig-note" id="rig-note">Iza mayor y foque para navegar</span>
+          </div>
+          <div class="field">
+            <label for="maniobra">Maniobra</label>
+            <select id="maniobra" name="maniobra">
+              <option value="ninguna">Ninguna</option>
+              <option value="virar">Virar · cruzar la proa</option>
+              <option value="trasluchar">Trasluchar · cruzar la popa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rumbo">Rumbo</label>
+            <select id="rumbo" name="rumbo">
+              <option value="mantener">Mantener rumbo</option>
+              <option value="cenida">Ceñida · 45°</option>
+              <option value="descuartelar">Descuartelar · 67,5°</option>
+              <option value="traves">Través · 90°</option>
+              <option value="largo">Largo · 135°</option>
+              <option value="aleta">Aleta · 157,5°</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ajuste">Ajuste fino</label>
+            <select id="ajuste" name="ajuste">
+              <option value="mantener">Mantener</option>
+              <option value="orzar">Orzar · hacia el viento</option>
+              <option value="arribar">Arribar · alejarse</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vela">Vela mayor</label>
+            <select id="vela" name="vela">
+              <option value="mantener">Mantener</option>
+              <option value="cazar">Cazar · tensar</option>
+              <option value="largar">Largar · aflojar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="foque">Foque</label>
+            <select id="foque" name="foque">
+              <option value="mantener">Mantener</option>
+              <option value="cazar">Cazar · tensar</option>
+              <option value="largar">Largar · aflojar</option>
+            </select>
+          </div>
+          <div class="field spi-field">
+            <span class="field-label">Spi <small>solo aleta</small></span>
+            <label class="spi-toggle" for="spi">
+              <input type="checkbox" id="spi" name="spi">
+              <span class="spi-track"><span class="spi-dot"></span></span>
+              <span class="spi-text" id="spi-field-text">Arriado</span>
+            </label>
+          </div>
+          <button class="btn primary execute" id="btn-go" type="submit">
+            <span>Ejecutar orden</span>
+            <kbd>Enter</kbd>
+          </button>
+        </form>
+
+        <div class="preview" id="preview" aria-live="polite">
+          <span class="preview-icon" id="preview-icon" aria-hidden="true">↗</span>
+          <div id="preview-text">Elige una orden para ver el resultado previsto.</div>
+        </div>
+
+        <div class="log-box">
+          <div class="log-head">
+            <span>Diario de a bordo</span>
+            <div class="log-actions">
+              <button class="btn tiny" id="btn-hint" type="button">Pista</button>
+              <button class="btn tiny" id="btn-restart" type="button">Reiniciar</button>
+            </div>
+          </div>
+          <ol id="log" class="log" aria-live="polite"></ol>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>J/80 · Regata del Viento · navegación a vela para todos</span>
+      <span id="progress-note">Nivel 1 de 45</span>
+    </footer>
+  </div>
+
+  <dialog id="modal-help" class="modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Manual de a bordo</p>
+        <h2>Cómo se juega</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-help" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body help-body">
+      <p>Llevas un <b>J/80</b>, un monotipo de regata de 8 m con dos velas de trabajo —<b>mayor</b> y <b>foque</b>— y un <b>spi</b> asimétrico para rumbos portantes. El tablero tiene coordenadas y la boya marca el destino; las islas y los nadadores son obstáculos.</p>
+
+      <h3>1. El viento manda: real y aparente</h3>
+      <p>El <b>viento real</b> es el que sopla sobre el agua y con el que se mide tu rumbo. La <b>veleta</b> del mástil no marca ese viento: marca el <b>viento aparente</b>, que es la suma del real y el avance del barco. Por eso, cuando navegas, la veleta se <b>adelanta</b> hacia la proa y sube de intensidad. En una aleta puede marcar casi un través: la veleta «miente» hacia delante.</p>
+      <p>El rumbo del juego (ceñida, través, aleta…) se mide siempre sobre el <b>viento real</b>. La veleta te sirve para <b>trimar las velas</b>, pero no para decidir el rumbo de la carta. En el dial, la flecha <b>dorada</b> es la veleta (aparente), la <b>azul</b> es el viento real y la <b>blanca</b> es tu proa; el sector dorado marca el ángulo entre real y aparente. La veleta del mástil permanece visible siempre, aunque las velas estén arriadas. Con el spi, el barco acelera y la veleta se adelanta todavía más: puede sugerir un través cuando en realidad navegas de aleta.</p>
+      <p>Cuando hay un <b>role de viento</b>, el cambio se aplica al terminar la orden anterior, antes de que elijas la siguiente. El panel, la flecha real, la veleta y las líneas del tablero ya muestran el viento nuevo; así no ves una maniobra con un viento distinto al que indican los instrumentos.</p>
+      <p>El barco no puede navegar directamente contra el viento real: hay una <b>zona muerta de 90°</b>. Si la proa entra en ella, el barco queda <b>en facha</b> y no avanza. Para salir, ordena <b>arribar</b>.</p>
+      <table class="terms">
+        <thead><tr><th>Rumbo</th><th>Ángulo real</th><th>Mayor</th><th>Foque</th><th>Spi</th></tr></thead>
+        <tbody>
+          <tr><td>Ceñida</td><td>45°</td><td>Cazada</td><td>Cazado</td><td>No</td></tr>
+          <tr><td>Descuartelar</td><td>67,5°</td><td>Cazada</td><td>Cazado</td><td>No</td></tr>
+          <tr><td>Través</td><td>90°</td><td>Larga</td><td>Largado</td><td>No</td></tr>
+          <tr><td>Largo</td><td>135°</td><td>Larga</td><td>Largado</td><td>No</td></tr>
+          <tr><td>Aleta</td><td>157,5°</td><td>Cazada</td><td>Arriado</td><td><b>Izado</b></td></tr>
+          <tr><td>Popa cerrada</td><td>180°</td><td colspan="3">No se navega: alarga mayor y foque sin spi y <b>orza</b> hacia la aleta</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Al empezar cada nivel la <b>mayor</b> y el <b>foque</b> están <b>izados</b> y el <b>spi arriado</b>. Puedes arriar o izar las velas de trabajo con los botones <b>Aparejo</b>; sin la mayor y el foque (o el spi) el barco no avanza. Para izar el spi, primero arria el foque; la mayor se queda izada y <b>cazada</b>.</p>
+      <p class="note">En <b>popa cerrada</b> el barco no avanza. No se navega con la mayor y el foque encontrados: alarga ambos sin spi y usa el timón para <b>orzar</b> hacia la aleta. El spi no sirve en popa. En aleta, sin spi avanzas a media velocidad; con spi lleno avanzas <b>1,5 casillas</b>.</p>
+
+      <h3>2. Las órdenes</h3>
+      <ul class="help-list">
+        <li><b>Virar:</b> cambia de banda cruzando la proa por el viento. Solo desde ceñida o descuartelar.</li>
+        <li><b>Trasluchar:</b> cambia de banda cruzando la popa. Solo desde largo o aleta.</li>
+        <li><b>Orzar:</b> gira la proa hacia el viento (cierra el ángulo). <b>Arribar:</b> la aleja (abre el ángulo). Cada ajuste cambia 22,5°.</li>
+        <li><b>Cazar:</b> tensa una vela. <b>Largar:</b> la afloja. La mayor y el foque se ajustan por separado.</li>
+        <li><b>Aparejo:</b> los botones <b>Mayor</b> y <b>Foque</b> izan o arrian cada vela. Al empezar están izadas; puedes arriarlas, pero sin la mayor y el foque (o el spi) no avanzas.</li>
+        <li><b>Spi:</b> solo se usa en <b>aleta</b>. El interruptor lo iza o arria al instante, sin consumir una orden. Antes hay que <b>arriar el foque</b>; la mayor se queda izada y <b>cazada</b>. Si lo intentas en otro rumbo, se arria automáticamente.</li>
+        <li><b>Rumbo:</b> pone el barco en uno de los cinco ángulos de la tabla. El giro máximo en un turno es de 90°.</li>
+      </ul>
+
+      <h3>3. El tablero</h3>
+      <p>Las columnas son letras (A, B, C…) y las filas son números (1, 2, 3…). La fila 1 está abajo. Cada orden mueve una casilla; en aleta con spi, 1,5 casillas; o media si las velas están mal trimadas. En <b>popa cerrada</b> no se avanza. Si terminas sobre una <b>isla</b>, el barco <b>encalla y pierdes</b> la singladura: pulsa <b>Reintentar</b> para empezar de nuevo. Los <b>nadadores</b> se mueven al final de cada orden; los expertos llevan <b>tres</b>. Si tocas a uno, la policía te persigue y tienes <b>35 segundos</b> para llegar a la boya antes de que te alcance.</p>
+
+      <h3>4. Puntuación</h3>
+      <p>La <b>par</b> es el número de órdenes de una ruta limpia. Consigues ★★★ si llegas en la par o antes, ★★ si llegas hasta tres órdenes después y ★ si llegas hasta el límite. Cada nivel desbloquea el siguiente.</p>
+
+      <h3>5. Escuela de timón</h3>
+      <p>Al empezar el nivel 2 se abre la lección <b>Timón</b>: te pregunta si debes <b>orzar</b> o <b>arribar</b> para pasar de un ángulo a otro. También puedes abrirla cuando quieras desde <b>Escuela → Timón</b>. Orzar acerca la proa al viento; arribar la aleja.</p>
+
+      <h3>6. Glosario de los apuntes</h3>
+      <ul>
+        <li><b>Proa:</b> parte delantera. <b>Popa:</b> parte trasera.</li>
+        <li><b>Estribor:</b> lado derecho mirando hacia la proa. <b>Babor:</b> lado izquierdo.</li>
+        <li><b>Barlovento:</b> costado por donde entra el viento. <b>Sotavento:</b> costado por donde sale.</li>
+        <li><b>Amurado a babor / estribor:</b> el viento entra por esa banda.</li>
+        <li><b>Orzar:</b> acercar la proa al viento; al orzar se cazan las velas. <b>Arribar:</b> alejarla; al arribar se largan.</li>
+        <li><b>Virar por avante:</b> la proa pasa por el viento. <b>Trasluchar</b> o <b>virar por redondo:</b> la popa pasa por el viento.</li>
+        <li><b>Cazar:</b> tensar un cabo o una vela. <b>Largar:</b> aflojarlo.</li>
+        <li><b>Escora:</b> inclinación lateral. <b>Abatimiento:</b> desplazamiento lateral por el viento.</li>
+        <li><b>Nudo:</b> unidad de velocidad: una milla náutica por hora. <b>Nudo marinero:</b> fácil de hacer y deshacer, y no se corre al trabajar.</li>
+      </ul>
+      <p class="note">El J/80 del juego usa un <b>spi asimétrico</b>. Los apuntes describen el spinnaker simétrico clásico, que se usa desde el través hasta la popa; para simplificar, el juego lo iza en <b>aleta</b>, con el <b>foque arriado</b> y la <b>mayor cazada</b>.</p>
+      <p class="note">En el juego, el <b>ajuste fino</b> (orzar/arribar) no cambia las velas por sí solo: después elige también cazar o largar la mayor y el foque.</p>
+
+      <h3>7. Escuela de nudos y teoría</h3>
+      <p>En <b>Escuela</b> tienes siete misiones de nudos (simple, cinta plana, ocho, rizo/llano, as de guía, ballestrinque y pescador) y un control de teoría de 15 preguntas. El nudo vaca se estudia como aviso dentro de la misión del rizo/llano. Al ganar un nivel también aparece una pregunta de teoría en el resultado.</p>
+
+      <h3>8. Práctica libre</h3>
+      <p>La pestaña <b>Práctica</b> abre un tablero de <b>15 × 15</b> independiente, con coordenadas A-O y 1-15. Haz clic o arrastra para poner y quitar islas, elige la dirección del viento y pulsa <b>Empezar práctica</b>. No hay meta, límite de turnos ni cronómetro. Se mantienen la veleta, las líneas de viento móviles, la flecha de rumbo de longitud variable y los avisos verde/amarillo/rojo, pero no la rosa superior, el diario ni las indicaciones inferiores. El <b>spi</b> se activa con su interruptor: guarda el foque, caza la mayor y solo empuja en aleta; fuera de aleta se arria solo y el foque vuelve a izarse.</p>
+      <p>En los nudos, la imagen de la escena cambia con cada paso: la cuerda da la vuelta, pasa por detrás del palo, cruza el firme o se aprieta. Así puedes comprobar que el paso elegido es el correcto.</p>
+      <p>El <b>cronómetro</b> es opcional y se activa por nivel en la tarjeta de objetivo. Si lo enciendes, la cuenta atrás empieza al cargar el nivel y se pausa mientras hay un diálogo abierto o el barco está animando una orden.</p>
+      <p>Para cambiar de dificultad hay una <b>regata de ascenso</b> contra un J/80 rival: los dos salís a la misma distancia, pero desde cuadrículas distintas. El primero que llega a la boya pasa al siguiente tramo. Las regatas tienen <b>islas en dificultad ascendente</b>: 2 en la intermedia, 5 en la avanzada y 11 en la experta; el rival también las esquiva. En la <b>avanzada</b>, José Güicho cae al agua: puedes volver a rescatarlo o seguir y ganar sin él. Si encallas, pierdes la regata. En el mapa aparecen como <b>tarjetas propias entre las dificultades</b>, con su estado.</p>
+
+      <h3>9. José Güicho al agua</h3>
+      <p>En <b>cuatro niveles</b> —uno sorteado en cada tramo, también en principiante—, después de un avance <b>José Güicho</b> cae al agua en la casilla que acaba de dejar el barco. Vuelve a esa casilla para rescatarlo; el límite de órdenes aumenta en 6 y la par de las tres estrellas sube 3 movimientos. El rescate es <b>opcional</b>: si llegas a la boya sin recogerlo, el nivel cuenta igual, pero aparecerá un mensaje sobre lo que le ha pasado. Los niveles con MOB llevan una etiqueta <b>MOB</b> en el mapa.</p>
+
+      <h3>10. Delfines</h3>
+      <p>En algunos niveles de cada tramo, pero no en todos, un delfín cruza el tablero <b>una sola vez</b>. Es sólo un aviso visual: no es un obstáculo ni cambia el viento. Si tienes suerte, lo verás mientras navegas.</p>
+
+      <div class="tip-box">
+        <b>Consejo de patrón:</b> antes de ejecutar, mira el <b>resultado previsto</b>. Te dice el rumbo real, el punto de vela, las dos velas, el spi y si hay isla o borde en el camino. Y no confundas la veleta con el viento real: pulsa <b>El barco</b> para estudiar las partes del J/80.
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-map" class="modal map-modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Carta de navegación</p>
+        <h2>45 singladuras</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-map" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="map-toolbar">
+        <label class="check"><input type="checkbox" id="free-mode"> Modo libre (todos los niveles)</label>
+        <button class="btn tiny" id="btn-reset-progress" type="button">Borrar progreso</button>
+      </div>
+      <div id="map-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-school" class="modal school-modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Escuela de vela</p>
+        <h2>Aprende, practica, navega</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-school" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="school-intro">Tres escuelas para entender el barco, los cabos y la teoría. Puedes entrar cuando quieras; la lección de timón también se abre al empezar el nivel 2.</p>
+      <div class="school-grid">
+        <button class="school-card" data-school="timon" type="button">
+          <span class="school-icon" aria-hidden="true">☸</span>
+          <strong>Timón</strong>
+          <small>Orzar o arribar · 5 preguntas</small>
+        </button>
+        <button class="school-card" data-school="nudos" type="button">
+          <span class="school-icon" aria-hidden="true">∞</span>
+          <strong>Nudos</strong>
+          <small id="school-knots-count">0 de 7 misiones</small>
+        </button>
+        <button class="school-card" data-school="teoria" type="button">
+          <span class="school-icon" aria-hidden="true">?</span>
+          <strong>Teoría</strong>
+          <small>15 preguntas de los apuntes</small>
+        </button>
+      </div>
+      <p class="school-source">Basado en los <i>Apuntes básicos para la navegación a vela en crucero</i> del Club Atlético San Sebastián.</p>
+    </div>
+  </dialog>
+
+  <dialog id="modal-theory" class="modal theory-modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Teoría · control de conocimientos</p>
+        <h2>Preguntas de vela</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-theory" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="theory-top">
+        <span id="theory-progress">Pregunta 1 de 15</span>
+        <span id="theory-score">Aciertos: 0</span>
+      </div>
+      <h3 id="theory-question">Cargando…</h3>
+      <div class="theory-options" id="theory-options"></div>
+      <div class="theory-feedback" id="theory-feedback" aria-live="polite"></div>
+      <div class="theory-actions">
+        <button class="btn primary" id="theory-next" type="button" hidden>Siguiente</button>
+        <button class="btn tiny" data-close="modal-theory" type="button">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-knots" class="modal knots-modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Escuela de nudos</p>
+        <h2>Amarrar bien, navegar seguro</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-knots" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="knots-layout">
+        <aside class="knots-side">
+          <p class="knots-side-title">Misiones</p>
+          <div id="knot-missions"></div>
+          <p class="knots-source">Nudos del documento <i>nudos.docx</i>: simple, cinta plana, ocho, rizo/llano, as de guía, ballestrinque y pescador. Imágenes: gonzaloclimb.com y sailandtrip.com; créditos en el README.</p>
+        </aside>
+        <div class="knots-main">
+          <div class="knots-top">
+            <span id="knot-progress">Misión 1 de 7</span>
+            <span class="knots-score" id="knots-score">0 / 7</span>
+          </div>
+          <h3 id="knot-title">Cargando…</h3>
+          <div class="knots-body">
+            <div class="knot-scene" id="knot-scene" aria-hidden="true"></div>
+            <div class="knot-panel">
+              <p id="knot-scenario"></p>
+              <div id="knot-choice" class="knot-choice"></div>
+              <div id="knot-order" class="knot-order" hidden></div>
+              <div id="knot-feedback" class="knot-feedback" aria-live="polite"></div>
+              <button class="btn primary" id="knot-next" type="button" hidden>Siguiente misión</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-j80" class="modal j80-modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Conoce tu barco</p>
+        <h2>El J/80, parte a parte</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-j80" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="j80-intro">Vista desde arriba de un J/80. Haz clic en los números del plano o en las partes de la lista para ver qué hace cada una. Fíjate en las dos velas de trabajo: <b>ambas están sujetas al mástil</b>. La <b>mayor</b> es la más grande y va detrás; el <b>foque</b> es algo más pequeño y va delante.</p>
+      <div class="j80-layout">
+        <div class="j80-figure">
+          <svg viewBox="0 0 440 400" id="j80-svg" role="img" aria-label="Plano de un J/80 con sus partes numeradas">
+            <path class="j80-spi" d="M220 8 Q 118 62 106 158 Q 118 228 184 250 Q 214 248 220 236 Z"></path>
+            <path class="j80-hull" d="M220 28 C 262 68, 286 142, 282 250 C 278 322, 250 358, 220 362 C 190 358, 162 322, 158 250 C 154 142, 178 68, 220 28 Z"></path>
+            <path class="j80-deck" d="M220 46 C 252 82, 270 150, 266 248 C 262 308, 242 340, 220 344 C 198 340, 178 308, 174 248 C 170 150, 188 82, 220 46 Z"></path>
+
+            <line x1="220" y1="175" x2="285" y2="110" class="j80-mast-line"></line>
+
+            <rect x="188" y="255" width="64" height="58" rx="12" class="j80-cockpit"></rect>
+            <rect x="198" y="215" width="44" height="28" rx="6" class="j80-hatch"></rect>
+            <line x1="220" y1="313" x2="220" y2="348" class="j80-tiller"></line>
+            <circle cx="220" cy="350" r="4" class="j80-tiller-knob"></circle>
+            <path d="M220 352 C 228 362, 228 374, 220 382 C 212 374, 212 362, 220 352 Z" class="j80-rudder"></path>
+
+            <path class="j80-jib" d="M220 175 L285 110 Q 255 82 220 65 Z"></path>
+            <path class="j80-main" d="M220 175 L285 110 Q 300 215 245 300 Z"></path>
+
+            <line x1="220" y1="175" x2="245" y2="300" class="j80-boom"></line>
+            <circle cx="220" cy="175" r="5" class="j80-mast"></circle>
+            <line x1="220" y1="46" x2="220" y2="8" class="j80-sprit"></line>
+            <path d="M285 110 L305 96" class="j80-vane-arrow"></path>
+            <path d="M305 96 L297 94 L300 103 Z" class="j80-vane-head"></path>
+
+            <text x="266" y="214" class="j80-sail-label">MAYOR</text>
+            <text x="238" y="102" class="j80-sail-label jib-label">FOQUE</text>
+            <text x="104" y="148" class="j80-sail-label spi-label">SPI</text>
+
+            <g class="part" data-part="proa" tabindex="0" role="button" aria-label="Proa">
+              <circle cx="220" cy="46" r="21" class="part-hit"></circle>
+              <circle cx="220" cy="46" r="8.5" class="part-dot"></circle>
+              <text x="220" y="49.5" class="part-num">1</text>
+            </g>
+            <g class="part" data-part="foque" tabindex="0" role="button" aria-label="Foque">
+              <circle cx="238" cy="102" r="20" class="part-hit"></circle>
+              <circle cx="238" cy="102" r="8.5" class="part-dot"></circle>
+              <text x="238" y="105.5" class="part-num">2</text>
+            </g>
+            <g class="part" data-part="spi" tabindex="0" role="button" aria-label="Spi">
+              <circle cx="132" cy="170" r="20" class="part-hit"></circle>
+              <circle cx="132" cy="170" r="8.5" class="part-dot"></circle>
+              <text x="132" y="173.5" class="part-num">3</text>
+            </g>
+            <g class="part" data-part="mayor" tabindex="0" role="button" aria-label="Vela mayor">
+              <circle cx="266" cy="214" r="21" class="part-hit"></circle>
+              <circle cx="266" cy="214" r="8.5" class="part-dot"></circle>
+              <text x="266" y="217.5" class="part-num">4</text>
+            </g>
+            <g class="part" data-part="mastil" tabindex="0" role="button" aria-label="Mástil">
+              <circle cx="252" cy="143" r="17" class="part-hit"></circle>
+              <circle cx="252" cy="143" r="8.5" class="part-dot"></circle>
+              <text x="252" y="146.5" class="part-num">5</text>
+            </g>
+            <g class="part" data-part="botavara" tabindex="0" role="button" aria-label="Botavara">
+              <circle cx="235" cy="240" r="17" class="part-hit"></circle>
+              <circle cx="235" cy="240" r="8.5" class="part-dot"></circle>
+              <text x="235" y="243.5" class="part-num">6</text>
+            </g>
+            <g class="part" data-part="banera" tabindex="0" role="button" aria-label="Bañera">
+              <circle cx="220" cy="300" r="20" class="part-hit"></circle>
+              <circle cx="220" cy="300" r="8.5" class="part-dot"></circle>
+              <text x="220" y="303.5" class="part-num">7</text>
+            </g>
+            <g class="part" data-part="babor" tabindex="0" role="button" aria-label="Babor">
+              <circle cx="166" cy="284" r="17" class="part-hit"></circle>
+              <circle cx="166" cy="284" r="8.5" class="part-dot"></circle>
+              <text x="166" y="287.5" class="part-num">8</text>
+            </g>
+            <g class="part" data-part="estribor" tabindex="0" role="button" aria-label="Estribor">
+              <circle cx="274" cy="284" r="17" class="part-hit"></circle>
+              <circle cx="274" cy="284" r="8.5" class="part-dot"></circle>
+              <text x="274" y="287.5" class="part-num">9</text>
+            </g>
+            <g class="part" data-part="popa" tabindex="0" role="button" aria-label="Popa">
+              <circle cx="198" cy="366" r="17" class="part-hit"></circle>
+              <circle cx="198" cy="366" r="8.5" class="part-dot"></circle>
+              <text x="198" y="369.5" class="part-num">10</text>
+            </g>
+            <g class="part" data-part="cana" tabindex="0" role="button" aria-label="Caña-Stick">
+              <circle cx="200" cy="330" r="17" class="part-hit"></circle>
+              <circle cx="200" cy="330" r="8.5" class="part-dot"></circle>
+              <text x="200" y="333.5" class="part-num">11</text>
+            </g>
+            <g class="part" data-part="casco" tabindex="0" role="button" aria-label="Casco">
+              <circle cx="172" cy="316" r="17" class="part-hit"></circle>
+              <circle cx="172" cy="316" r="8.5" class="part-dot"></circle>
+              <text x="172" y="319.5" class="part-num">12</text>
+            </g>
+            <g class="part" data-part="veleta" tabindex="0" role="button" aria-label="Veleta">
+              <circle cx="306" cy="90" r="17" class="part-hit"></circle>
+              <circle cx="306" cy="90" r="8.5" class="part-dot"></circle>
+              <text x="306" y="93.5" class="part-num">13</text>
+            </g>
+            <g class="part" data-part="timon" tabindex="0" role="button" aria-label="Timón">
+              <circle cx="246" cy="360" r="17" class="part-hit"></circle>
+              <circle cx="246" cy="360" r="8.5" class="part-dot"></circle>
+              <text x="246" y="363.5" class="part-num">14</text>
+            </g>
+            <g class="part" data-part="botalon" tabindex="0" role="button" aria-label="Botalón">
+              <circle cx="204" cy="24" r="17" class="part-hit"></circle>
+              <circle cx="204" cy="24" r="8.5" class="part-dot"></circle>
+              <text x="204" y="27.5" class="part-num">15</text>
+            </g>
+          </svg>
+          <p class="j80-caption">Arriba, proa. Abajo, popa. Babor a la izquierda y estribor a la derecha mirando hacia la proa.</p>
+        </div>
+        <div class="j80-panel">
+          <p class="eyebrow">Parte del barco</p>
+          <h3 id="j80-part-name">Vela mayor</h3>
+          <p id="j80-part-desc">La vela principal, de 21 m². Va en el mástil y la botavara, detrás del palo. Se caza en ceñida y se larga en través, largo y aleta. Es la que da la mayor parte del empuje.</p>
+          <div class="j80-chips" id="j80-chips"></div>
+        </div>
+      </div>
+
+      <div class="j80-specs">
+        <div><span>Eslora</span><strong>8,00 m</strong></div>
+        <div><span>Manga</span><strong>2,51 m</strong></div>
+        <div><span>Calado</span><strong>1,50 m</strong></div>
+        <div><span>Desplazamiento</span><strong>1.450 kg</strong></div>
+        <div><span>Mayor</span><strong>21 m²</strong></div>
+        <div><span>Foque</span><strong>14 m²</strong></div>
+        <div><span>Spi asimétrico</span><strong>65 m²</strong></div>
+      </div>
+      <p class="j80-note">El J/80 es un monotipo de regata con aparejo fraccionado, quilla fija y tripulación de 3–4 personas. La quilla evita que el barco derive; el timón lo gobierna; la mayor y el foque generan la fuerza; el spi añade mucha superficie en rumbos portantes. Datos aproximados de la clase.</p>
+    </div>
+  </dialog>
+
+  <dialog id="modal-tiller" class="modal tiller-modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Escuela de timón</p>
+        <h2>¿Orzar o arribar?</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-tiller" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="tiller-intro">El viento real viene del N. La flecha azul es tu <b>proa</b>; la línea dorada discontinua, el <b>rumbo que quieres alcanzar</b>. <b>Orzar</b> acerca la proa al viento; <b>arribar</b> la aleja. Elige qué haces con la caña.</p>
+      <div class="tiller-layout">
+        <div class="tiller-figure">
+          <svg viewBox="0 0 240 240" id="tiller-svg" role="img" aria-label="Diagrama de proa, viento real y rumbo objetivo">
+            <line x1="120" y1="24" x2="120" y2="103" class="tiller-wind-line"></line>
+            <path d="M120 112 L113 99 L127 99 Z" class="tiller-wind-tip"></path>
+            <text x="120" y="16" class="tiller-diagram-label">VIENTO REAL · N</text>
+
+            <path id="tiller-arc" class="tiller-arc" d=""></path>
+
+            <g id="tiller-target" transform="rotate(0 120 130)">
+              <line x1="120" y1="130" x2="120" y2="52" class="tiller-target-line"></line>
+              <path d="M120 44 L126 56 L120 53 L114 56 Z" class="tiller-target-tip"></path>
+            </g>
+            <g id="tiller-boat" transform="rotate(0 120 130)">
+              <line x1="120" y1="130" x2="120" y2="58" class="tiller-boat-line"></line>
+              <path d="M120 48 L127 61 L120 58 L113 61 Z" class="tiller-boat-tip"></path>
+            </g>
+            <circle cx="120" cy="130" r="5" class="tiller-hub"></circle>
+            <text x="120" y="218" class="tiller-diagram-caption">azul: proa · dorado: objetivo</text>
+          </svg>
+        </div>
+        <div class="tiller-panel">
+          <p class="eyebrow" id="tiller-progress">Pregunta 1 de 5</p>
+          <h3 id="tiller-question">Vas de descuartelar y quieres ceñir. ¿Qué haces?</h3>
+          <div class="tiller-actions">
+            <button class="btn secondary" data-tiller="orzar" type="button">Orzar · acercar la proa</button>
+            <button class="btn secondary" data-tiller="arribar" type="button">Arribar · alejar la proa</button>
+          </div>
+          <div class="tiller-feedback" id="tiller-feedback" aria-live="polite"></div>
+          <button class="btn primary" id="tiller-next" type="button" hidden>Siguiente pregunta</button>
+          <button class="btn tiny" id="tiller-skip" type="button">Saltar lección</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-practice" class="modal practice-modal">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Práctica libre</p>
+        <h2>Construye tu tablero</h2>
+      </div>
+      <button class="icon-btn" data-close="modal-practice" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body practice-body">
+      <div class="practice-board-wrap">
+        <canvas id="practice-board" width="720" height="720" aria-label="Tablero de práctica de 15 por 15"></canvas>
+        <p class="practice-board-hint" id="practice-board-hint">Haz clic o arrastra sobre las casillas para poner o quitar islas.</p>
+      </div>
+      <div class="practice-side">
+        <div class="practice-panel" id="practice-setup">
+          <p class="practice-lead">Dibuja las islas donde quieras y elige la dirección del viento. No hay meta ni límite de tiempo.</p>
+          <label class="practice-label" for="practice-wind">Viento real</label>
+          <select id="practice-wind"></select>
+          <div class="practice-actions">
+            <button class="btn secondary" id="practice-clear" type="button">Borrar islas</button>
+            <button class="btn primary" id="practice-start" type="button">Empezar práctica</button>
+          </div>
+          <p class="practice-count" id="practice-count">0 islas · tablero 15 × 15</p>
+        </div>
+
+        <div class="practice-panel" id="practice-play" hidden>
+          <p class="practice-windline">Viento real: <b id="practice-wind-label">N</b> · 12 kn</p>
+          <div class="practice-form">
+            <label>Maniobra
+              <select id="practice-maniobra">
+                <option value="ninguna">Ninguna</option>
+                <option value="virar">Virar</option>
+                <option value="trasluchar">Trasluchar</option>
+              </select>
+            </label>
+            <label>Rumbo
+              <select id="practice-rumbo">
+                <option value="mantener">Mantener</option>
+                <option value="cenida">Ceñida</option>
+                <option value="descuartelar">Descuartelar</option>
+                <option value="traves">Través</option>
+                <option value="largo">Largo</option>
+                <option value="aleta">Aleta</option>
+              </select>
+            </label>
+            <label>Ajuste
+              <select id="practice-ajuste">
+                <option value="mantener">Mantener</option>
+                <option value="orzar">Orzar</option>
+                <option value="arribar">Arribar</option>
+              </select>
+            </label>
+            <label>Mayor
+              <select id="practice-vela">
+                <option value="mantener">Mantener</option>
+                <option value="cazar">Cazar</option>
+                <option value="largar">Largar</option>
+              </select>
+            </label>
+            <label>Foque
+              <select id="practice-foque">
+                <option value="mantener">Mantener</option>
+                <option value="cazar">Cazar</option>
+                <option value="largar">Largar</option>
+              </select>
+            </label>
+            <label class="practice-spi-label">
+              <span>Spi <small>solo aleta</small></span>
+              <span class="practice-switch">
+                <input type="checkbox" id="practice-spi">
+                <span class="practice-switch-track"><span class="practice-switch-dot"></span></span>
+              </span>
+            </label>
+          </div>
+          <button class="btn primary practice-go" id="practice-go" type="button">Mover</button>
+          <div class="practice-message" id="practice-message" aria-live="polite">Elige una maniobra.</div>
+          <div class="practice-actions">
+            <button class="btn secondary" id="practice-edit" type="button">Editar mapa</button>
+            <button class="btn secondary" id="practice-reset" type="button">Reiniciar barco</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-result" class="modal result-modal">
+    <div id="result-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="engine.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+  <script>
+    /* Instalación como aplicación (PWA) y caché para jugar sin conexión. */
+    (() => {
+      const boton = document.getElementById('btn-install');
+      const ocultar = () => {
+        if (boton) boton.hidden = true;
+      };
+      const instalada =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      if (instalada) ocultar();
+
+      let prompt = null;
+      window.addEventListener('beforeinstallprompt', (evento) => {
+        evento.preventDefault();
+        prompt = evento;
+        if (boton) boton.hidden = false;
+      });
+      if (boton) {
+        boton.addEventListener('click', async () => {
+          if (!prompt) return;
+          prompt.prompt();
+          try {
+            await prompt.userChoice;
+          } catch {
+            /* el usuario cerró el diálogo */
+          }
+          prompt = null;
+          ocultar();
+        });
+      }
+      window.addEventListener('appinstalled', ocultar);
+
+      if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {
+            /* sin service worker el juego sigue funcionando */
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

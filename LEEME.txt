@@ -1,0 +1,27 @@
+J/80 · Regata del Viento — versión web instalable (PWA)
+=======================================================
+
+Contenido
+---------
+index.html, styles.css, engine.js, levels.js, game.js   El juego.
+manifest.webmanifest                                     Ficha de la aplicación.
+sw.js                                                    Caché sin conexión.
+assets/icons/                                            Iconos de instalación.
+assets/knots/                                            Imágenes de la escuela de nudos.
+
+Cómo publicarla
+---------------
+Sube TODO el contenido de esta carpeta a un alojamiento estático con HTTPS
+(GitHub Pages, Netlify, Cloudflare Pages, un servidor del club...). La
+dirección debe abrir index.html. No hace falta servidor de aplicaciones.
+
+Cómo jugar e instalar
+---------------------
+- Android (Chrome/Edge): abre la dirección y usa "Instalar aplicación" o
+  "Añadir a pantalla de inicio".
+- iPhone/iPad (Safari): abre la dirección, toca Compartir y "Añadir a pantalla
+  de inicio".
+- Una vez instalada, funciona sin conexión y se abre a pantalla completa.
+
+Para probarla en el ordenador: node tools/serve.mjs --root build/pwa 8099
+y abre http://localhost:8099/
