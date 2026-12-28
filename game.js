@@ -3054,13 +3054,11 @@
   /* ------------------------------- J/80 -------------------------------- */
 
   const J80_PARTS = [
-    { key: 'proa', name: 'Proa', desc: 'La punta delantera del casco. Corta el agua y separa babor de estribor.' },
+    { key: 'proa', name: 'Proa', desc: 'La punta delantera del barco. Corta el agua y separa babor de estribor.' },
     { key: 'botalon', name: 'Botalón', desc: 'El palo corto que prolonga la proa. En él se amarra el spi cuando está izado; sin spi queda recogido.' },
     { key: 'popa', name: 'Popa', desc: 'La parte trasera del barco. Allí están la bañera, el timón y la salida de la estela.' },
     { key: 'babor', name: 'Babor', desc: 'El lado izquierdo mirando hacia la proa. Si el viento entra por babor, navegas por esa banda.' },
     { key: 'estribor', name: 'Estribor', desc: 'El lado derecho mirando hacia la proa. En regata, la banda de estribor tiene preferencia.' },
-    { key: 'casco', name: 'Casco', desc: 'El cuerpo del barco. Flota, soporta a la tripulación y recibe el empuje del mástil y las velas.' },
-    { key: 'cana', name: 'Caña-Stick', desc: 'La palanca con la que el patrón mueve el timón. En el J/80 se lleva en la bañera.' },
     { key: 'timon', name: 'Timón', desc: 'La pala móvil de popa que gobierna el rumbo del barco.' },
     { key: 'banera', name: 'Bañera', desc: 'El pozo abierto de popa donde se sienta la tripulación y se manejan las escotas.' },
     { key: 'mastil', name: 'Mástil', desc: 'El palo vertical que sostiene la vela mayor y el foque. En el J/80 el aparejo es fraccionado.' },
@@ -3068,9 +3066,7 @@
     { key: 'botavara', name: 'Botavara', desc: 'El palo horizontal que sujeta el pie de la mayor. Se caza o se larga con la escota.' },
     { key: 'mayor', name: 'Vela mayor', desc: 'La vela principal, de 21 m². Va detrás del mástil, sujeta al palo y a la botavara. Se caza en ceñida y se larga en través, largo y aleta.' },
     { key: 'foque', name: 'Foque', desc: 'La vela de proa, de 14 m². Va delante del mástil, sujeta al palo y al estay; es algo más pequeña que la mayor y se ajusta por separado.' },
-    { key: 'spi', name: 'Spi asimétrico', desc: 'El gennaker de 65 m². Se iza en aleta para sumar mucho empuje; no se lleva en ceñida ni en través. Es la vela más grande del J/80.' },
-    { key: 'escota', name: 'Escota', desc: 'El cabo con el que se ajusta el ángulo de una vela. Cada vela tiene su propia escota.' },
-    { key: 'carro', name: 'Carro', desc: 'El carro de la escota de la mayor. Permite mover el punto de tiro y afinar el trimado.' }
+    { key: 'spi', name: 'Spi asimétrico', desc: 'El gennaker de 65 m². Se iza en aleta para sumar mucho empuje; no se lleva en ceñida ni en través. Es la vela más grande del J/80.' }
   ];
 
   function selectJ80Part(key) {
@@ -3846,34 +3842,61 @@
     ctx.restore();
   }
 
+  /** Semáforo de la maniobra que se va a ejecutar (coincide con los colores del mensaje). */
+  function practiceTone(res) {
+    if (!res.ok) return 'bad';
+    if (res.blocked === 'isla') return 'bad';
+    if (res.blocked === 'borde') return 'warn';
+    if (res.stalled) return 'warn';
+    if (res.speed < 1) return 'warn';
+    return 'good';
+  }
+
+  // Longitud proporcional al avance real (0 = sin avance, media, una o 1,5 casillas).
+  function practiceArrowLength(moved) {
+    const cells = Math.max(0, Math.min(1.5, moved || 0));
+    return PRACTICE_CELL * (cells === 0 ? 0.62 : 0.55 + cells * 0.62);
+  }
+
   function practiceDrawHeading(ctx) {
     if (!practiceStarted || !practice || !practice.boat) return;
     const b = practice.boat;
     const arrow = practice.arrow || { heading: b.heading, moved: 0.5, tone: 'good' };
     const p = practiceScreen(b.x, b.y);
     const r = PRACTICE_CELL * 0.42;
-    const cells = Math.max(0.5, Math.min(1.5, arrow.moved || 0.5));
-    const len = PRACTICE_CELL * (0.6 + cells * 0.55);
-    const head = PRACTICE_CELL * 0.22;
-    const color = arrow.tone === 'bad' ? '#ff8a78' : (arrow.tone === 'warn' ? '#efd37e' : '#effcf4');
+    const len = practiceArrowLength(arrow.moved);
+    const head = PRACTICE_CELL * 0.24;
+    const stroke = arrow.tone === 'bad' ? '#e0523f' : (arrow.tone === 'warn' ? '#d9a01f' : '#4e9d6a');
+    const fill = arrow.tone === 'bad' ? '#c9432f' : (arrow.tone === 'warn' ? '#e2b03a' : '#6cc48a');
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate((arrow.heading * E.ANGLE) * Math.PI / 180);
-    const startY = -r * 1.05;
+    const startY = -r * 1.02;
     const endY = startY - len;
+    // halo suave para que se lea sobre el mar azul
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, startY);
     ctx.lineTo(0, endY);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(4, 20, 28, 0.45)';
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, startY);
+    ctx.lineTo(0, endY);
+    ctx.strokeStyle = fill;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(0, endY);
-    ctx.lineTo(-head * 0.55, endY + head);
-    ctx.lineTo(head * 0.55, endY + head);
+    ctx.lineTo(-head * 0.62, endY + head);
+    ctx.lineTo(head * 0.62, endY + head);
     ctx.closePath();
-    ctx.fillStyle = color;
+    ctx.fillStyle = fill;
     ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -3891,15 +3914,40 @@
     ctx.translate(p.x, p.y);
     ctx.rotate(ang);
 
+    // Casco en el mismo sentido que el barco del juego: proa fina y puntiaguda
+    // hacia donde navega (hacia arriba en el lienzo) y popa ancha y roma.
     ctx.beginPath();
     ctx.moveTo(0, -r * 1.1);
-    ctx.bezierCurveTo(r * 0.45, -r * 0.5, r * 0.42, r * 0.5, 0, r * 0.9);
-    ctx.bezierCurveTo(-r * 0.42, r * 0.5, -r * 0.45, -r * 0.5, 0, -r * 1.1);
+    ctx.bezierCurveTo(r * 0.42, -r * 0.55, r * 0.47, r * 0.4, r * 0.3, r * 0.9);
+    ctx.bezierCurveTo(-r * 0.3, r * 0.9, -r * 0.47, r * 0.4, -r * 0.42, -r * 0.55);
+    ctx.bezierCurveTo(-r * 0.4, -r * 0.8, -r * 0.16, -r * 1.0, 0, -r * 1.1);
     ctx.closePath();
-    ctx.fillStyle = '#f1dfbc';
+    ctx.fillStyle = '#fffdf4';
     ctx.fill();
     ctx.strokeStyle = '#263a30';
     ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Cubierta de madera.
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.78);
+    ctx.bezierCurveTo(r * 0.26, -r * 0.4, r * 0.28, r * 0.3, r * 0.18, r * 0.62);
+    ctx.bezierCurveTo(-r * 0.18, r * 0.62, -r * 0.28, r * 0.3, -r * 0.26, -r * 0.4);
+    ctx.bezierCurveTo(-r * 0.2, -r * 0.62, -r * 0.08, -r * 0.74, 0, -r * 0.78);
+    ctx.closePath();
+    ctx.fillStyle = '#b58d58';
+    ctx.fill();
+
+    // Bañera en popa y caña.
+    ctx.beginPath();
+    ctx.rect(-r * 0.16, r * 0.42, r * 0.32, r * 0.26);
+    ctx.fillStyle = '#bda77f';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.68);
+    ctx.lineTo(0, r * 0.95);
+    ctx.strokeStyle = '#4b3a22';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     if (b.mainUp !== false) {
@@ -4070,9 +4118,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      if (practice.arrow && practice.arrow.turn !== practice.turn) {
-        practice.arrow.heading = practice.boat.heading;
-      }
       practiceDrawBoat(ctx);
       practiceDrawHeading(ctx);
     }
@@ -4081,7 +4126,7 @@
   function setPracticeMessage(text, tone) {
     if (!el.practiceMessage) return;
     el.practiceMessage.className = 'practice-message' + (tone ? ' ' + tone : '');
-    el.practiceMessage.innerHTML = text;
+    el.practiceMessage.textContent = text;
   }
 
   function practiceOrder() {
@@ -4105,48 +4150,46 @@
     };
   }
 
+  // Estado de la flecha de práctica, para pruebas y depuración.
+  if (typeof window !== 'undefined') {
+    window.__practice = {
+      arrow: () => (practice && practice.arrow ? Object.assign({}, practice.arrow) : null),
+      boat: () => (practice && practice.boat ? Object.assign({}, practice.boat) : null)
+    };
+  }
+
   function practicePreview() {
     if (!practiceStarted || !practice || !practice.boat) return;
     const order = practiceOrder();
     const res = E.resolveOrder(practice.level, practice.boat, order);
     const info = res.after;
+    const tone = practiceTone(res);
+    // La flecha muestra siempre hacia dónde y cuánto va a avanzar el barco
+    // con la orden tal como está en los menús, antes de pulsar Mover.
     if (!res.ok) {
       const first = res.messages.find((m) => m.type === 'bad');
-      setPracticeMessage(first ? first.text : 'Orden imposible.', 'bad');
-      practiceSetArrow(practice.boat.heading, 0.5, 'bad');
-      drawPractice();
-      return;
+      setPracticeMessage(first ? first.text : 'Orden imposible.', tone);
+      practiceSetArrow(info.heading, 0, tone);
+    } else if (res.blocked === 'isla') {
+      setPracticeMessage('¡Isla en el rumbo! El barco no avanza.', tone);
+      practiceSetArrow(info.heading, 0, tone);
+    } else if (res.blocked === 'borde') {
+      setPracticeMessage('Borde del tablero: el barco no puede avanzar así. Cambia la orden.', tone);
+      practiceSetArrow(info.heading, 0, tone);
+    } else if (res.stalled) {
+      setPracticeMessage('El barco no avanza en este rumbo: corrige la proa.', tone);
+      practiceSetArrow(info.heading, 0, tone);
+    } else if (order.spi && !info.spi) {
+      setPracticeMessage('El spi solo se usa en aleta y con la mayor cazada; se arriará.', tone);
+      practiceSetArrow(info.heading, res.moved, tone);
+    } else {
+      const dest = E.coordLabel(res.state.x, res.state.y);
+      const tramo = res.moved === 1.5 ? '1,5 casillas' : (res.moved === 1 ? '1 casilla' : 'media casilla');
+      const texto = (info.pos ? info.pos.label : 'Rumbo') + ' · ' + tramo +
+        ' al ' + info.headingName + '. Quedarás en ' + dest + '.';
+      setPracticeMessage(texto, tone);
+      practiceSetArrow(info.heading, res.moved, tone);
     }
-    if (res.blocked === 'isla') {
-      setPracticeMessage('¡Isla en el rumbo! El barco no avanza.', 'bad');
-      practiceSetArrow(info.heading, 0, 'bad');
-      drawPractice();
-      return;
-    }
-    if (res.blocked === 'borde') {
-      setPracticeMessage('Borde del tablero: el barco se detendrá.', 'warn');
-      practiceSetArrow(info.heading, res.moved, 'warn');
-      drawPractice();
-      return;
-    }
-    if (res.stalled) {
-      setPracticeMessage('El barco no avanza en este rumbo: corrige la proa.', 'warn');
-      practiceSetArrow(info.heading, 0, 'warn');
-      drawPractice();
-      return;
-    }
-    if (order.spi && !res.after.spi) {
-      setPracticeMessage('El spi solo se usa en aleta y con la mayor cazada; se arriará.', 'warn');
-      practiceSetArrow(info.heading, res.moved, 'warn');
-      drawPractice();
-      return;
-    }
-    const dest = E.coordLabel(res.state.x, res.state.y);
-    const text = (info.pos ? info.pos.label : 'Rumbo') + ' · ' +
-      (res.moved === 1.5 ? '1,5 casillas' : (res.moved === 1 ? '1 casilla' : 'media casilla')) +
-      ' al ' + info.headingName + '. Quedarás en ' + dest + '.';
-    setPracticeMessage(text, res.speed < 1 ? 'warn' : 'good');
-    practiceSetArrow(info.heading, res.moved, res.speed < 1 ? 'warn' : 'good');
     drawPractice();
   }
 
@@ -4156,14 +4199,14 @@
     const resolved = res.resolved || {};
     if (res.outcome === 'isla' || resolved.blocked === 'isla') {
       setPracticeMessage('¡Isla en el rumbo! El barco no avanza. Cambia de rumbo.', 'bad');
-      practiceSetArrow(practice.boat.heading, 0, 'bad');
+      practiceSetArrow(res.boat.heading, 0, 'bad');
       drawPractice();
       return;
     }
     if (!resolved.ok) {
       const first = (resolved.messages || []).find((m) => m.type === 'bad');
       setPracticeMessage(first ? first.text : 'Orden imposible.', 'bad');
-      practiceSetArrow(practice.boat.heading, 0, 'bad');
+      practiceSetArrow(res.boat.heading, 0, 'bad');
       drawPractice();
       return;
     }
@@ -4176,7 +4219,7 @@
       practice.boat.jibUp = true;
       el.practiceSpi.checked = false;
     }
-    practiceSetArrow(res.boat.heading, resolved.moved, resolved.speed < 1 ? 'warn' : 'good');
+    const tone = practiceTone(resolved);
     if (resolved.blocked === 'borde') {
       setPracticeMessage('Borde del tablero: el barco se queda donde está.', 'warn');
       practiceSetArrow(res.boat.heading, 0, 'warn');
@@ -4188,8 +4231,9 @@
         setPracticeMessage('Has avanzado ' +
           (resolved.moved === 1.5 ? '1,5 casillas' : (resolved.moved === 1 ? '1 casilla' : 'media casilla')) +
           ' al ' + info.headingName + '. Ahora estás en ' + E.coordLabel(res.boat.x, res.boat.y) + '.',
-          resolved.speed < 1 ? 'warn' : 'good');
+          tone);
       }
+      practiceSetArrow(res.boat.heading, resolved.moved, tone);
     }
     drawPractice();
   }
@@ -4267,8 +4311,8 @@
     el.practiceVela.value = 'mantener';
     el.practiceFoque.value = 'mantener';
     el.practiceSpi.checked = false;
-    setPracticeMessage('Elige una maniobra y pulsa Mover.', 'good');
     ensurePracticeLoop();
+    practicePreview();
     drawPractice();
   }
 
@@ -4300,10 +4344,12 @@
     boat.jib = 'largado';
     boat.heading = heading;
     practice.boat = boat;
+    practice.turn = 0;
     practice.trail = [{ x: 7, y: 7 }];
     practice.arrow = { heading: heading, moved: 0.5, turn: 0, tone: 'good' };
     el.practiceSpi.checked = false;
     setPracticeMessage('Barco colocado de nuevo en el centro.', 'good');
+    practicePreview();
     drawPractice();
   }
 
