@@ -4193,47 +4193,69 @@
     drawPractice();
   }
 
+  // ¿Con estas opciones se puede levantar el spi (aleta y mayor cazada)? Se usa
+  // tras aplicar una orden. Si no procede, se quita el interruptor y se vuelve
+  // a izar el foque, como dice el mensaje de aviso.
+  function practiceSpiAplicable(order, boat) {
+    if (!order.spi) return false;
+    const res = E.resolveOrder(practice.level, boat || practice.boat, order);
+    return !!(res.ok && res.after && res.after.spi);
+  }
+
+  /*
+   * Pulsar Mover: se relee el formulario y se ejecuta UN paso. Después, la
+   * flecha no se queda mirando al pasado: con el barco ya girado se vuelven a
+   * leer los menús y se recalcula hacia dónde avanzará al pulsar Mover otra vez.
+   */
   function practiceExecute() {
     if (!practiceStarted || !practice || !practice.boat) return;
-    const res = E.applyTurn(practice.level, practice.boat, practiceOrder());
+    const order = practiceOrder();
+    const res = E.applyTurn(practice.level, practice.boat, order);
     const resolved = res.resolved || {};
+    let aviso = '';
+    let tone = 'good';
+    let spiAjustado = '';
+
     if (res.outcome === 'isla' || resolved.blocked === 'isla') {
-      setPracticeMessage('¡Isla en el rumbo! El barco no avanza. Cambia de rumbo.', 'bad');
-      practiceSetArrow(res.boat.heading, 0, 'bad');
-      drawPractice();
-      return;
-    }
-    if (!resolved.ok) {
+      aviso = '¡Isla en el rumbo! El barco no avanza. Cambia de rumbo.';
+      tone = 'bad';
+    } else if (!resolved.ok) {
       const first = (resolved.messages || []).find((m) => m.type === 'bad');
-      setPracticeMessage(first ? first.text : 'Orden imposible.', 'bad');
-      practiceSetArrow(res.boat.heading, 0, 'bad');
-      drawPractice();
-      return;
-    }
-    practice.boat = res.boat;
-    practice.turn = res.turn;
-    practice.trail.push({ x: res.boat.x, y: res.boat.y });
-    if (practice.trail.length > 80) practice.trail.shift();
-    const spiAutoLowered = el.practiceSpi.checked && !practice.boat.spi;
-    if (spiAutoLowered) {
-      practice.boat.jibUp = true;
-      el.practiceSpi.checked = false;
-    }
-    const tone = practiceTone(resolved);
-    if (resolved.blocked === 'borde') {
-      setPracticeMessage('Borde del tablero: el barco se queda donde está.', 'warn');
-      practiceSetArrow(res.boat.heading, 0, 'warn');
+      aviso = first ? first.text : 'Orden imposible.';
+      tone = 'bad';
     } else {
-      const info = E.boatInfo(practice.level, res.boat);
-      if (spiAutoLowered) {
-        setPracticeMessage('Spi arriado: solo sirve en aleta. Foque izado de nuevo.', 'warn');
-      } else {
-        setPracticeMessage('Has avanzado ' +
-          (resolved.moved === 1.5 ? '1,5 casillas' : (resolved.moved === 1 ? '1 casilla' : 'media casilla')) +
-          ' al ' + info.headingName + '. Ahora estás en ' + E.coordLabel(res.boat.x, res.boat.y) + '.',
-          tone);
+      practice.boat = res.boat;
+      practice.turn = res.turn;
+      practice.trail.push({ x: res.boat.x, y: res.boat.y });
+      if (practice.trail.length > 80) practice.trail.shift();
+      tone = practiceTone(resolved);
+      if (resolved.blocked === 'borde') {
+        aviso = 'Borde del tablero: el barco se queda donde está.';
       }
-      practiceSetArrow(res.boat.heading, resolved.moved, tone);
+    }
+
+    // El spi solo vale en aleta con la mayor cazada: si el interruptor queda
+    // cerrado y la situación (rumbo nuevo) ya no lo admite, se arria solo.
+    if (el.practiceSpi.checked && !practiceSpiAplicable(order, practice.boat)) {
+      el.practiceSpi.checked = false;
+      spiAjustado = 'Spi arriado: solo sirve en aleta con la mayor cazada. Foque izado de nuevo.';
+      if (practice.boat.spi) {
+        practice.boat.spi = false;
+        practice.boat.jibUp = true;
+      }
+    }
+
+    // Releer la selección y anticipar el siguiente paso con el barco ya girado:
+    // la flecha sale de la nueva proa y muestra dirección, avance y color de
+    // la orden que se aplicaría si se volviera a pulsar Mover.
+    const next = practiceOrder();
+    const prev = E.resolveOrder(practice.level, practice.boat, next);
+    const ahead = prev.after && prev.after.heading != null ? prev.after.heading : practice.boat.heading;
+    practiceSetArrow(ahead, prev.ok && !prev.blocked ? prev.moved : 0, practiceTone(prev));
+    setPracticeMessage(aviso, tone);
+    if (spiAjustado) {
+      // El aviso del spi tiene prioridad si no hubo un error mayor.
+      if (tone === 'good' || tone === 'warn') setPracticeMessage(spiAjustado, 'warn');
     }
     drawPractice();
   }
