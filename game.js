@@ -4232,6 +4232,12 @@
       if (resolved.blocked === 'borde') {
         aviso = 'Borde del tablero: el barco se queda donde está.';
       }
+      // Virar y trasluchar son maniobras de ESTE movimiento. Si se quedaran
+      // marcadas, la vista previa del paso siguiente volvería a virar o
+      // trasluchar y la flecha señalaría de nuevo hacia la dirección anterior.
+      if (order.maniobra === 'virar' || order.maniobra === 'trasluchar') {
+        el.practiceManiobra.value = 'ninguna';
+      }
     }
 
     // El spi solo vale en aleta con la mayor cazada: si el interruptor queda
@@ -4252,6 +4258,12 @@
     const prev = E.resolveOrder(practice.level, practice.boat, next);
     const ahead = prev.after && prev.after.heading != null ? prev.after.heading : practice.boat.heading;
     practiceSetArrow(ahead, prev.ok && !prev.blocked ? prev.moved : 0, practiceTone(prev));
+    if (!aviso && practice.boat) {
+      const info = E.boatInfo(practice.level, practice.boat);
+      const tramo = res.moved === 1.5 ? '1,5 casillas' : (res.moved === 1 ? '1 casilla' : 'media casilla');
+      aviso = 'Has avanzado ' + tramo + ' al ' + info.headingName +
+        '. Ahora estás en ' + E.coordLabel(practice.boat.x, practice.boat.y) + '.';
+    }
     setPracticeMessage(aviso, tone);
     if (spiAjustado) {
       // El aviso del spi tiene prioridad si no hubo un error mayor.
